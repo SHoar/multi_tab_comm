@@ -1,0 +1,33 @@
+version: '3.8'
+
+services:
+  map-view:
+    build:
+      context: .
+      dockerfile: apps/map-view/Dockerfile
+    image: map-view:latest
+    ports:
+      - "3001:80"
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "wget", "--quiet", "--tries=1", "--spider", "http://localhost/"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+
+  table-view:
+    build:
+      context: .
+      dockerfile: apps/table-view/Dockerfile
+    image: table-view:latest
+    ports:
+      - "3002:80"
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "wget", "--quiet", "--tries=1", "--spider", "http://localhost/"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+

@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BroadcastChannel Test</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 50px auto;
+            padding: 20px;
+        }
+        .test-section {
+            border: 1px solid #ddd;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 8px;
+        }
+        button {
+            padding: 10px 20px;
+            margin: 5px;
+            background: #007bff;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+        button:hover {
+            background: #0056b3;
+        }
+        .log {
+            background: #f5f5f5;
+            padding: 10px;
+            margin-top: 10px;
+            border-radius: 4px;
+            max-height: 300px;
+            overflow-y: auto;
+            font-family: monospace;
+            font-size: 12px;
+        }
+        .log-entry {
+            margin: 5px 0;
+            padding: 5px;
+            border-left: 3px solid #007bff;
+        }
+        .log-entry.error {
+            border-left-color: #dc3545;
+            color: #dc3545;
+        }
+        .log-entry.success {
+            border-left-color: #28a745;
+            color: #28a745;
+        }
+    </style>
+</head>
+<body>
+    <h1>BroadcastChannel API Test</h1>
+    <p><strong>Important:</strong> Open this page in multiple tabs to test cross-tab communication.</p>
+    
+    <div class="test-section">
+        <h2>Test 1: BroadcastChannel Support</h2>
+        <p>BroadcastChannel API Available: <span id="supported"></span></p>
+        <button onclick="testSupport()">Test Support</button>
+    </div>
+
+    <div class="test-section">
+        <h2>Test 2: Send Message</h2>
+        <input type="text" id="messageInput" placeholder="Enter message" value="Hello from tab!">
+        <button onclick="sendMessage()">Send Message</button>
+        <p>This will send a message to all other tabs with this page open.</p>
+    </div>
+
+    <div class="test-section">
+        <h2>Test 3: Message Log</h2>
+        <button onclick="clearLog()">Clear Log</button>
+        <div id="log" class="log"></div>
+    </div>
+
+    <script>
+        let channel;
+        const log = document.getElementById('log');
+        const supported = document.getElementById('supported');
+
+        function addLog(message, type = 'info') {
+            const entry = document.createElement('div');
+            entry.className = `log-entry ${type}`;
+            entry.textContent = `[${new Date().toLocaleTimeString()}] ${message}`;
+            log.appendChild(entry);
+            log.scrollTop = log.scrollHeight;
+        }
+
+        function clearLog() {
+            log.innerHTML = '';
+        }
+
+        function testSupport() {
+            if (typeof BroadcastChannel !== 'undefined') {
+                supported.textContent = '✅ Yes';
+                supported.style.color = 'green';
+                addLog('BroadcastChannel API is supported', 'success');
+            } else {
+                supported.textContent = '❌ No';
+                supported.style.color = 'red';
+                addLog('BroadcastChannel API is NOT supported', 'error');
+            }
+        }
+
+        function sendMessage() {
+            const input = document.getElementById('messageInput');
+            const message = input.value || 'Test message';
+            
+            if (!channel) {
+                addLog('Channel not initialized. Initializing...', 'error');
+                initChannel();
+                return;
+            }
+
+            try {
+                const data = {
+                    type: 'TEST_MESSAGE',
+                    payload: {
+                        message: message,
+                        timestamp: Date.now(),
+                        tabId: Math.random().toString(36).substr(2, 9)
+                    }
+                };
+                channel.postMessage(data);
+                addLog(`Sent: ${message}`, 'success');
+            } catch (error) {
+                addLog(`Error sending message: ${error.message}`, 'error');
+            }
+        }
+
+        function initChannel() {
+            if (typeof BroadcastChannel === 'undefined') {
+                addLog('BroadcastChannel API is not available', 'error');
+                return;
+            }
+
+            try {
+                channel = new BroadcastChannel('test-channel');
+                addLog('BroadcastChannel initialized successfully', 'success');
+
+                channel.addEventListener('message', (event) => {
+                    addLog(`Received: ${JSON.stringify(event.data)}`, 'success');
+                });
+
+                channel.addEventListener('messageerror', (event) => {
+                    addLog(`Message error: ${event}`, 'error');
+                });
+
+                addLog('Listening for messages...', 'success');
+            } catch (error) {
+                addLog(`Error initializing channel: ${error.message}`, 'error');
+            }
+        }
+
+        // Initialize on load
+        window.addEventListener('load', () => {
+            testSupport();
+            initChannel();
+            addLog('Page loaded. Open this page in another tab to test cross-tab communication.', 'info');
+        });
+    </script>
+</body>
+</html>
+

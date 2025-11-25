@@ -1,0 +1,31 @@
+{
+  "name": "multi-tab-comm",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Multi-tab communication system using Broadcast Channel API",
+  "type": "module",
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "scripts": {
+    "dev": "node dev-server.js",
+    "dev:map-view": "cd apps/map-view && npm run dev",
+    "dev:table-view": "cd apps/table-view && npm run dev",
+    "build:message-bus": "cd packages/message-bus && npm run build",
+    "build:map-view": "cd apps/map-view && npm run build",
+    "build:table-view": "cd apps/table-view && npm run build",
+    "build:all": "npm run build:message-bus && npm run build:map-view && npm run build:table-view"
+  },
+  "devDependencies": {
+    "http-proxy-middleware": "^3.0.3",
+    "typescript": "^5.7.2"
+  },
+  "overrides": {
+    "react-leaflet": {
+      "react": "^19.0.0",
+      "react-dom": "^19.0.0"
+    }
+  }
+}
+

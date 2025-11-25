@@ -1,0 +1,35 @@
+{
+  "name": "@multi-tab-comm/message-bus",
+  "version": "1.0.0",
+  "description": "Lightweight message bus using Broadcast Channel API for multi-tab communication",
+  "main": "dist/index.js",
+  "module": "dist/index.esm.js",
+  "types": "dist/index.d.ts",
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsc",
+    "dev": "tsc --watch",
+    "type-check": "tsc --noEmit"
+  },
+  "keywords": [
+    "broadcast-channel",
+    "message-bus",
+    "multi-tab",
+    "cross-tab-communication",
+    "react"
+  ],
+  "author": "",
+  "license": "MIT",
+  "peerDependencies": {
+    "react": "^19.0.0"
+  },
+  "devDependencies": {
+    "@types/geojson": "^7946.0.13",
+    "@types/react": "^19.0.0",
+    "typescript": "^5.0.0"
+  },
+  "dependencies": {}
+}
+
